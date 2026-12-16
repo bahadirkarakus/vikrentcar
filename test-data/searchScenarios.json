@@ -1,0 +1,41 @@
+[
+  {
+    "id": "DD1",
+    "description": "Florence Airport - City Car - 2 days",
+    "location": "Florence Airport",
+    "category": "City Car",
+    "startOffsetDays": 20,
+    "durationDays": 2,
+    "pickupHour": "09",
+    "pickupMinute": "00",
+    "dropoffHour": "09",
+    "dropoffMinute": "00",
+    "expectedDurationLabel": "2 days"
+  },
+  {
+    "id": "DD2",
+    "description": "Paris Place - Large - 3 days",
+    "location": "Paris Place",
+    "category": "Large",
+    "startOffsetDays": 21,
+    "durationDays": 3,
+    "pickupHour": "11",
+    "pickupMinute": "30",
+    "dropoffHour": "11",
+    "dropoffMinute": "30",
+    "expectedDurationLabel": "3 days"
+  },
+  {
+    "id": "DD3",
+    "description": "Florence Airport - Suv - 5 days",
+    "location": "Florence Airport",
+    "category": "Suv",
+    "startOffsetDays": 22,
+    "durationDays": 5,
+    "pickupHour": "14",
+    "pickupMinute": "15",
+    "dropoffHour": "14",
+    "dropoffMinute": "15",
+    "expectedDurationLabel": "5 days"
+  }
+]
