@@ -5,7 +5,7 @@ import {
   type LocationName,
   type SearchLocationPage,
 } from '../pages/SearchLocationPage';
-import { getFutureRentalWindow } from '../utils/dateUtils';
+import { type CalendarDate, getFutureRentalWindow } from '../utils/dateUtils';
 import scenarios from '../test-data/searchScenarios.json';
 
 /**
@@ -32,7 +32,36 @@ interface SearchScenario {
 
 const searchScenarios = scenarios as SearchScenario[];
 
+/**
+ * Locations have their own weekend rules that differ from the footer ("Sat-Sun 08:30-22:00"):
+ *  - F1: Florence Airport is open only 07:00-12:00 on Saturdays (pickup and drop-off).
+ *  - F2: Paris Place is closed on Sundays (the day cannot be picked in the calendar).
+ * TC15 tests the category filter, not opening hours, so its dates are moved forward
+ * until both pickup and drop-off fall on Monday-Friday. This keeps the result the
+ * same whatever day the suite is run.
+ */
+function isWeekend(date: CalendarDate): boolean {
+  const weekday = new Date(date.year, date.monthIndex, date.day, 12).getDay();
+  return weekday === 0 || weekday === 6;
+}
+
+function getWeekdayRentalWindow(startOffsetDays: number, durationDays: number) {
+  for (let shift = 0; shift < 7; shift++) {
+    const window = getFutureRentalWindow(startOffsetDays + shift, durationDays);
+    if (!isWeekend(window.pickup) && !isWeekend(window.dropoff)) {
+      return window;
+    }
+  }
+  throw new Error(
+    `No weekday-only window found for a ${durationDays}-day rental starting at today + ${startOffsetDays}`
+  );
+}
+
 test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', () => {
+  // The shared public demo can be slow (single tests have taken ~30 s), so this module
+  // uses a 90 s per-test timeout instead of the 30 s default. Assertions keep their own timeouts.
+  test.describe.configure({ timeout: 90_000 });
+
   let results: VehicleResultsPage;
 
   test.beforeEach(async ({ page }) => {
@@ -174,7 +203,7 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
       searchLocationPage,
       itineraryBanner,
     }) => {
-      const window = getFutureRentalWindow(scenario.startOffsetDays, scenario.durationDays);
+      const window = getWeekdayRentalWindow(scenario.startOffsetDays, scenario.durationDays);
 
       await searchLocationPage.performSearch({
         location: scenario.location,
