@@ -20,7 +20,7 @@
 
 ## 2. Boundary Values Used
 
-All dates are relative to the day the suite runs (`buildCalendarDate(daysFromToday)` from `utils/dateUtils.ts`), so the tests never fall into the past. `findWeekdayOffset()` moves a date forward to the next weekday when a weekday-only rule is tested.
+All dates are relative to the day the suite runs (`buildCalendarDate(daysFromToday)` from `utils/dateUtils.ts`), so the tests never fall into the past. `findWeekdayOffset()` (also in `utils/dateUtils.ts`) moves a date forward to the next weekday when a weekday-only rule is tested.
 
 | Boundary | Invalid side | Valid side(s) |
 | :--- | :--- | :--- |

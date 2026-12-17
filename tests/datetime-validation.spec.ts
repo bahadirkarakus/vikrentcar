@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/testFixtures';
-import { DateTimeComponent, findWeekdayOffset } from '../pages/DateTimeComponent';
-import { buildCalendarDate } from '../utils/dateUtils';
+import { DateTimeComponent } from '../pages/DateTimeComponent';
+import { buildCalendarDate, findWeekdayOffset } from '../utils/dateUtils';
 
 /**
  * Module 2: Pick-up / Drop-off dates, times & office-hours rules (TC06-TC10)
