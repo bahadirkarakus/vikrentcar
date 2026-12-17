@@ -9,8 +9,14 @@ on:
 
 jobs:
   smoke:
+    name: Smoke Suite (${{ matrix.browser }})
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,16 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright ${{ matrix.browser }} browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run Chromium smoke suite
-        run: npm run test:smoke
+      - name: Run ${{ matrix.browser }} smoke suite
+        run: npx playwright test --project=${{ matrix.browser }} --grep @smoke
 
-      - name: Upload Playwright HTML Report
+      - name: Upload Playwright HTML Report (${{ matrix.browser }})
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 30

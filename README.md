@@ -38,7 +38,7 @@
 ## 3. Repository Structure
 
 ```text
-├── .github/workflows/playwright.yml   # GitHub Actions CI (runs Chromium @smoke suite & uploads HTML report)
+├── .github/workflows/playwright.yml   # GitHub Actions CI (runs Chromium & Firefox @smoke suites & uploads HTML reports)
 ├── docs/                              # Per-module test case tables, boundary analyses & defect notes
 ├── fixtures/                          # Custom Playwright fixtures (reusable POM setup)
 ├── pages/                             # Page Object Model (POM) classes & UI components
