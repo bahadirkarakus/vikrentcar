@@ -35,7 +35,9 @@
 
 ## 3. Findings
 
-### F1 — Florence Airport Saturday hours contradict the footer
+Team-wide defect IDs are listed in [`docs/bug_report.md`](bug_report.md): F1 = **BUG-02**, F2 = **BUG-03**.
+
+### F1 (= BUG-02) — Florence Airport Saturday hours contradict the footer
 
 | Field | Detail |
 | :--- | :--- |
@@ -47,7 +49,7 @@
 | **Classification** | Inconsistency between the displayed opening hours and the location-specific hours enforced by the search (documentation/UI defect, or a missing per-location hours notice on the search form) |
 | **Test impact & fix** | The defect made TC15 date-dependent (it failed only on days where `today + 22` or its drop-off was a Saturday). TC15 tests the category filter, not opening hours, so `getWeekdayRentalWindow()` in the spec now shifts the dates until pickup and drop-off are both weekdays. Simulated over every run date for one year: 0 weekend dates selected |
 
-### F2 — Paris Place is closed on Sundays, not shown in the displayed opening hours
+### F2 (= BUG-03) — Paris Place is closed on Sundays, not shown in the displayed opening hours
 
 | Field | Detail |
 | :--- | :--- |
