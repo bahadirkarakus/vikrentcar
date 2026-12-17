@@ -25,6 +25,25 @@ export function buildCalendarDate(daysFromToday: number): CalendarDate {
   };
 }
 
+/**
+ * Returns the first day offset >= minOffset whose weekday is in allowedWeekdays
+ * (0 = Sunday ... 6 = Saturday). Defaults to Monday-Friday [1, 2, 3, 4, 5].
+ */
+export function findWeekdayOffset(
+  minOffset: number,
+  allowedWeekdays: number[] = [1, 2, 3, 4, 5]
+): number {
+  for (let offset = minOffset; offset < minOffset + 7; offset++) {
+    const target = new Date();
+    target.setHours(12, 0, 0, 0);
+    target.setDate(target.getDate() + offset);
+    if (allowedWeekdays.includes(target.getDay())) {
+      return offset;
+    }
+  }
+  throw new Error(`No day matching weekdays [${allowedWeekdays}] within 7 days of +${minOffset}`);
+}
+
 function isWeekdayOffset(daysFromToday: number): boolean {
   const target = new Date();
   target.setHours(12, 0, 0, 0);

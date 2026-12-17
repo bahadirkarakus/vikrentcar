@@ -4,6 +4,7 @@ const baseURL = process.env.BASE_URL || 'https://vikwp.com/demo/vikrentcar/';
 
 export default defineConfig({
   testDir: './tests',
+  timeout: 90_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
