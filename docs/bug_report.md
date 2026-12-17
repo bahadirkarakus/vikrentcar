@@ -42,7 +42,7 @@ All three are the same kind of problem: the opening hours that the search actual
 | **Actual result** | Rejected with `The agency Florence Airport is open from 07:00 to 12:00`; no vehicles listed. |
 | **Expected result** | Footer says `Saturday - Sunday: 08:30 - 22:00`, so `14:15` and `21:00` on Saturday should be accepted. |
 | **Scope checked** | Saturday `11:45` at Florence Airport → accepted. Sunday `14:15` at Florence Airport → accepted. Saturday `11:30` at Paris Place → accepted. The restriction is specific to Florence Airport on Saturdays. |
-| **Test handling** | Tests that are not about opening hours use weekday-only dates (`getFutureRentalWindow()` in `utils/dateUtils.ts`, `findWeekdayOffset()` in `pages/DateTimeComponent.ts`). |
+| **Test handling** | Tests that are not about opening hours use weekday-only dates (`getFutureRentalWindow()` and `findWeekdayOffset()` in `utils/dateUtils.ts`). |
 
 ## BUG-03 — Paris Place is closed on Sundays, not shown in the displayed hours
 
