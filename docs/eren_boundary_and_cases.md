@@ -48,16 +48,12 @@ All dates are relative to the day the suite runs (`buildCalendarDate(daysFromTod
 
 ## 4. Defects Found
 
-### BUG-01 — Displayed weekday office hours are not enforced
-- **Severity:** Medium (customers can book pick-ups/returns when the office is closed according to the page)
-- **Steps:** Florence Airport, pick-up on a weekday at `08:15` (or `21:15`), drop-off next weekday same time → Search.
-- **Expected:** Error or warning that the office is open `08:30 - 21:00` on weekdays (or an out-of-hours fee).
-- **Actual:** The search is accepted and vehicles are listed with the normal price. Times far outside the hours (`06:45`, `23:45`) are also accepted. Same result at Paris Place and London Airport.
+Full reports are in the team's consolidated list, [`docs/bug_report.md`](bug_report.md). The defects related to this module:
 
-### BUG-02 — Saturday hours at Florence Airport contradict the footer (observation)
-- **Steps:** Florence Airport, pick-up (or drop-off) on a **Saturday** at `21:00`.
-- **Expected (footer):** `Saturday - Sunday: 08:30 - 22:00` → `21:00` should be allowed.
-- **Actual:** Rejected with *"The agency Florence Airport is open from 07:00 to 12:00"*. The location's real Saturday rule (`07:00 - 12:00`) differs from the hours printed on the page. Not automated; the TC06/TC10 tests avoid Saturdays with `findWeekdayOffset()` for this reason.
+| ID | Title | Link to this module |
+| :--- | :--- | :--- |
+| **BUG-01** | Displayed weekday office hours are not enforced | Found by TC10-C and TC10-D (`08:15` / `21:15` accepted on a weekday) |
+| **BUG-02** | Florence Airport Saturday hours (07:00–12:00) contradict the footer | Also reported by Meriç as F1. Confirmed here at `21:00`. TC06, TC08–TC10 use `findWeekdayOffset()` so they never run on a Saturday |
 
 ## 5. Scope Restrictions
 
