@@ -25,10 +25,32 @@ export function buildCalendarDate(daysFromToday: number): CalendarDate {
   };
 }
 
+function isWeekdayOffset(daysFromToday: number): boolean {
+  const target = new Date();
+  target.setHours(12, 0, 0, 0);
+  target.setDate(target.getDate() + daysFromToday);
+  const dayOfWeek = target.getDay();
+  return dayOfWeek >= 1 && dayOfWeek <= 5;
+}
+
+/**
+ * Builds a future [pickup, dropoff] rental window shifted to the nearest
+ * offset >= startOffsetDays where both pickup and dropoff fall on weekdays
+ * (Mon-Fri), avoiding branch weekend closures (e.g., Paris Place closed Sundays,
+ * Florence Airport half-day Saturdays).
+ */
 export function getFutureRentalWindow(startOffsetDays = 10, durationDays = 3) {
+  let chosenOffset = startOffsetDays;
+  for (let candidate = startOffsetDays; candidate < startOffsetDays + 7; candidate++) {
+    if (isWeekdayOffset(candidate) && isWeekdayOffset(candidate + durationDays)) {
+      chosenOffset = candidate;
+      break;
+    }
+  }
+
   return {
-    pickup: buildCalendarDate(startOffsetDays),
-    dropoff: buildCalendarDate(startOffsetDays + durationDays),
+    pickup: buildCalendarDate(chosenOffset),
+    dropoff: buildCalendarDate(chosenOffset + durationDays),
     durationDays,
   };
 }
