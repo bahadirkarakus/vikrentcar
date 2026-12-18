@@ -14,7 +14,7 @@
 | **Module 1** | Fatih Bahadır Karakuş (220302370) | `@bahadirkarakus` | `TC01`–`TC05` | **Entry Search Form, Rental Locations & CI Setup**<br>`pages/SearchLocationPage.ts`, `pages/ItineraryBannerComponent.ts`, `fixtures/testFixtures.ts`, `utils/dateUtils.ts`, `tests/location-search.spec.ts` |
 | **Module 2** | Eren Çapar (220302606) | `@Erennns1` | `TC06`–`TC10` | **Calendar Boundaries, Time Steps & Office-Hours Rules**<br>`pages/DateTimeComponent.ts`, `tests/datetime-validation.spec.ts` |
 | **Module 3** | Meriç Araç (220302510) | `@mericaracc` | `TC11`–`TC15` | **Vehicle Availability, Characteristic Filters & Data-Driven Search**<br>`pages/VehicleResultsPage.ts`, `test-data/searchScenarios.json`, `tests/vehicle-selection.spec.ts` |
-| **Module 4** | Yunus Yedek | `@compitator` | `TC16`–`TC20` | **Rate Plans, Optional Extras, Coupon Validation & Summary Totals**<br>`pages/BookingSummaryPage.ts`, `tests/options-pricing.spec.ts` |
+| **Module 4** | Yunus Yedek (220302382) | `@compitator` | `TC16`–`TC20` | **Rate Plans, Optional Extras, Coupon Validation & Summary Totals**<br>`pages/BookingSummaryPage.ts`, `tests/options-pricing.spec.ts` |
 
 - **5-Case Smoke Suite (`@smoke`):** `TC01`, `TC02`, `TC06`, `TC11`, `TC16` (covers all four workflow stages from initial search to final price summary).
 
