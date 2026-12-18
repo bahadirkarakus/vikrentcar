@@ -39,27 +39,45 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
     return summary;
   }
 
-  // TC16: Default rate and no manually selected extras
-  test('TC16 @smoke - Default rate and no manually selected extras produce a correct summary', async ({
+  // Reads the displayed price of an optional extra on the Options page.
+  async function getOptionsExtraPrice(
+    page: import('@playwright/test').Page,
+    checkboxName: string
+  ): Promise<number> {
+    const optionRow = page
+      .locator('.vrc-showprc-option-row')
+      .filter({
+        has: page.locator(`input[name="${checkboxName}"]`),
+      });
+
+    await expect(optionRow).toHaveCount(1);
+
+    const priceText = await optionRow
+      .locator('.vrc-showprc-option-cell-price-descr .vrc_price')
+      .innerText();
+
+    const price = Number(priceText.replace(/[^\d.-]/g, ''));
+
+    if (!Number.isFinite(price)) {
+      throw new Error(
+        `Invalid Options price for ${checkboxName}: ${priceText}`
+      );
+    }
+
+    return price;
+  }
+
+  // TC16: Default rate and rental duration
+  test('TC16 @smoke - Default rate and rental duration are displayed correctly', async ({
     searchLocationPage,
     page,
   }) => {
     await openOptions(searchLocationPage);
 
-    for (const name of ['optid1', 'optid2', 'optid6']) {
-      await expect(page.locator(`input[name="${name}"]`)).not.toBeChecked();
-    }
-
     const summary = await openSummary(page);
 
     await expect(summary.rateName).toContainText('No Refundable');
     await expect(summary.rentalDays).toHaveText('3');
-
-    const carPrice = await summary.getCarTotalPrice();
-    const extrasPrice = await summary.getOptionTotalPrice();
-    const totalPrice = await summary.getTotalPrice();
-
-    expect(totalPrice).toBeCloseTo(carPrice + extrasPrice, 2);
   });
 
   // TC17: Selecting an alternative rate plan
@@ -69,9 +87,9 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   }) => {
     await openOptions(searchLocationPage);
 
-    const alternativeRate = page.locator(
-      'input[name="priceid"]:not(:checked)'
-    ).first();
+    const alternativeRate = page
+      .locator('input[name="priceid"]:not(:checked)')
+      .first();
 
     await expect(alternativeRate).toBeVisible();
 
@@ -89,16 +107,17 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
       await rateRow.locator('.vrc-showprc-pricename').innerText()
     ).trim();
 
+    const selectedRatePriceText = await rateRow
+      .locator('.vrc-showprc-pricecost .vrc_price')
+      .innerText();
+
     const selectedRatePrice = Number(
-      (await rateRow.locator('.vrc-showprc-pricecost .vrc_price').innerText())
-        .replace(',', '')
-        .trim()
+      selectedRatePriceText.replace(/[^\d.-]/g, '')
     );
 
     const alternativeRateInput = page.locator(`#${alternativeRateId}`);
 
     await page.locator(`label[for="${alternativeRateId}"]`).click();
-
     await expect(alternativeRateInput).toBeChecked();
 
     const summary = await openSummary(page);
@@ -111,12 +130,16 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
     );
   });
 
-  // TC18: No optional extras
-  test('TC18 - No optional extras keeps the summary total consistent', async ({
+  // TC18-A: No optional extras
+  test('TC18-A - No optional extras keeps the summary total consistent', async ({
     searchLocationPage,
     page,
   }) => {
     await openOptions(searchLocationPage);
+
+    for (const name of ['optid1', 'optid2', 'optid6']) {
+      await expect(page.locator(`input[name="${name}"]`)).not.toBeChecked();
+    }
 
     const summary = await openSummary(page);
 
@@ -130,12 +153,14 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
     await expect(summary.optionRows).toContainText('Option');
   });
 
-  // TC18: Selecting one optional extra
-  test('TC18 - Selecting one optional extra updates the summary', async ({
+  // TC18-B: Selecting one optional extra
+  test('TC18-B - Selecting Snow Chain adds its correct price to the summary', async ({
     searchLocationPage,
     page,
   }) => {
     await openOptions(searchLocationPage);
+
+    const optionsPrice = await getOptionsExtraPrice(page, 'optid1');
 
     await page.locator('input[name="optid1"]').check();
 
@@ -145,44 +170,55 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
       summary.optionRows.filter({ hasText: 'Snow Chain' })
     ).toHaveCount(1);
 
-    const carPrice = await summary.getCarTotalPrice();
-    const extrasPrice = await summary.getOptionTotalPrice();
-    const totalPrice = await summary.getTotalPrice();
+    const summaryPrice = await summary.getOptionPrice('Snow Chain');
 
-    expect(extrasPrice).toBeGreaterThan(6);
-    expect(totalPrice).toBeCloseTo(carPrice + extrasPrice, 2);
+    expect(summaryPrice).toBeCloseTo(optionsPrice, 2);
+    expect(summaryPrice).toBeGreaterThan(0);
   });
 
-  // TC18: Selecting all available optional extras
-  test('TC18 - Selecting all optional extras includes their prices in the total', async ({
+  // TC18-C: Selecting all available optional extras
+  test('TC18-C - Selecting all optional extras adds each correct price to the summary', async ({
     searchLocationPage,
     page,
   }) => {
     await openOptions(searchLocationPage);
 
-    for (const name of ['optid1', 'optid2', 'optid6']) {
-      await page.locator(`input[name="${name}"]`).check();
+    const extras = [
+      { checkbox: 'optid1', name: 'Snow Chain' },
+      { checkbox: 'optid2', name: 'Child Seat' },
+      { checkbox: 'optid6', name: 'Driver' },
+    ];
+
+    const optionsPrices = new Map<string, number>();
+
+    for (const extra of extras) {
+      const price = await getOptionsExtraPrice(page, extra.checkbox);
+      optionsPrices.set(extra.name, price);
+
+      await page.locator(`input[name="${extra.checkbox}"]`).check();
     }
 
     const summary = await openSummary(page);
 
-    await expect(
-      summary.optionRows.filter({ hasText: 'Snow Chain' })
-    ).toHaveCount(1);
+    for (const extra of extras) {
+      await expect(
+        summary.optionRows.filter({ hasText: extra.name })
+      ).toHaveCount(1);
 
-    await expect(
-      summary.optionRows.filter({ hasText: 'Child Seat' })
-    ).toHaveCount(1);
+      const summaryPrice = await summary.getOptionPrice(extra.name);
+      const optionsPrice = optionsPrices.get(extra.name);
 
-    await expect(
-      summary.optionRows.filter({ hasText: 'Driver' })
-    ).toHaveCount(1);
+      if (optionsPrice === undefined) {
+        throw new Error(`Options price for ${extra.name} was not captured.`);
+      }
+
+      expect(summaryPrice).toBeCloseTo(optionsPrice, 2);
+    }
 
     const carPrice = await summary.getCarTotalPrice();
     const extrasPrice = await summary.getOptionTotalPrice();
     const totalPrice = await summary.getTotalPrice();
 
-    expect(extrasPrice).toBeGreaterThan(6);
     expect(totalPrice).toBeCloseTo(carPrice + extrasPrice, 2);
   });
 
@@ -207,7 +243,7 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   });
 
   // TC20: Returning to Options and changing extras
-  test('TC20 - Returning to Options and changing extras removes the old extra from the summary', async ({
+  test('TC20 - Changing an optional extra updates the summary correctly', async ({
     searchLocationPage,
     page,
   }) => {
@@ -221,12 +257,15 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
       summary.optionRows.filter({ hasText: 'Snow Chain' })
     ).toHaveCount(1);
 
-    // Return to Options using the application's navigation link.
     await page.getByRole('link', { name: 'Options', exact: true }).click();
 
     await expect(page.locator('input[name="optid1"]')).toBeVisible();
 
-    // Remove Snow Chain and select Child Seat.
+    const childSeatOptionsPrice = await getOptionsExtraPrice(
+      page,
+      'optid2'
+    );
+
     await page.locator('input[name="optid1"]').uncheck();
     await page.locator('input[name="optid2"]').check();
 
@@ -239,6 +278,13 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
     await expect(
       summary.optionRows.filter({ hasText: 'Child Seat' })
     ).toHaveCount(1);
+
+    const childSeatSummaryPrice = await summary.getOptionPrice('Child Seat');
+
+    expect(childSeatSummaryPrice).toBeCloseTo(
+      childSeatOptionsPrice,
+      2
+    );
 
     const carPrice = await summary.getCarTotalPrice();
     const extrasPrice = await summary.getOptionTotalPrice();
