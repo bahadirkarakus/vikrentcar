@@ -26,6 +26,7 @@ export class BookingSummaryPage {
 
     this.carName = page.locator('.vrc-oconfirm-carname');
     this.rateName = page.locator('.vrc-oconfirm-priceinfo');
+
     this.rentalDays = page.locator(
       '.vrc-oconfirm-summary-car-row:not(.vrc-oconfirm-summary-total-row):not(.vrc-oconfirm-summary-option-row) .vrc-oconfirm-summary-car-cell-days > span'
     );
@@ -41,21 +42,36 @@ export class BookingSummaryPage {
     this.optionRows = page.locator('.vrc-oconfirm-summary-option-row');
 
     this.totalRow = page.locator('.vrc-oconfirm-summary-total-row');
+
     this.netTotal = this.totalRow.locator(
       '.vrc-oconfirm-summary-car-cell-net .vrc_price'
     );
+
     this.taxTotal = this.totalRow.locator(
       '.vrc-oconfirm-summary-car-cell-tax .vrc_price'
     );
+
     this.totalPrice = this.totalRow.locator(
       '.vrc-oconfirm-summary-car-cell-tot .vrc_price'
     );
 
     this.couponInput = page.locator('input[name="couponcode"]');
     this.applyCouponButton = page.locator('input[name="applyacoupon"]');
+
     this.couponError = page.getByText('Error, Coupon not found', {
       exact: true,
     });
+  }
+
+  private parsePrice(priceText: string): number {
+    const normalized = priceText.replace(/[^\d.-]/g, '');
+    const price = Number(normalized);
+
+    if (!Number.isFinite(price)) {
+      throw new Error(`Invalid price value: ${priceText}`);
+    }
+
+    return price;
   }
 
   async expectSummaryLoaded() {
@@ -64,22 +80,45 @@ export class BookingSummaryPage {
   }
 
   async getCarNetPrice(): Promise<number> {
-    const price = await this.carNetPrice.innerText();
-    return Number(price.replace(',', '').trim());
+    return this.parsePrice(await this.carNetPrice.innerText());
   }
 
   async getCarTotalPrice(): Promise<number> {
-    const price = await this.carTotalPrice.innerText();
-    return Number(price.replace(',', '').trim());
+    return this.parsePrice(await this.carTotalPrice.innerText());
   }
 
   async getTotalPrice(): Promise<number> {
-    const price = await this.totalPrice.innerText();
-    return Number(price.replace(',', '').trim());
+    return this.parsePrice(await this.totalPrice.innerText());
   }
 
   async getOptionNames(): Promise<string[]> {
-    return this.optionRows.locator('.vrc-oconfirm-optname').allInnerTexts();
+    return (
+      await this.optionRows
+        .locator('.vrc-oconfirm-optname')
+        .allInnerTexts()
+    ).map((name) => name.trim());
+  }
+
+  async getOptionPrice(optionName: string): Promise<number> {
+    const rows = await this.optionRows.all();
+
+    for (const row of rows) {
+      const name = (
+        await row.locator('.vrc-oconfirm-optname').innerText()
+      ).trim();
+
+      if (name === optionName) {
+        const priceText = await row
+          .locator('.vrc-oconfirm-summary-car-cell-tot .vrc_price')
+          .innerText();
+
+        return this.parsePrice(priceText);
+      }
+    }
+
+    throw new Error(
+      `Optional extra "${optionName}" was not found in the booking summary.`
+    );
   }
 
   async getOptionTotalPrice(): Promise<number> {
@@ -90,7 +129,7 @@ export class BookingSummaryPage {
       .allInnerTexts();
 
     for (const price of prices) {
-      total += Number(price.replace(',', '').trim());
+      total += this.parsePrice(price);
     }
 
     return total;
