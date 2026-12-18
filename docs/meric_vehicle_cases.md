@@ -60,7 +60,7 @@ Team-wide defect IDs are listed in [`docs/bug_report.md`](bug_report.md): F1 = *
 | **Classification** | Same class as F1: location-specific closing days are enforced but not shown in the displayed opening hours |
 | **Test impact & fix** | Covered by the same weekday-only date window used for F1 |
 
-> **Note for Module 1:** TC05 (Paris Place, `today + 14` → `today + 17`) is affected by F2 whenever its drop-off falls on a Sunday (e.g. when run on 17/12/2026 the drop-off is Sunday 03/01/2027).
+> **Note for Module 1 (resolved):** F2 also affected TC05 (Paris Place, `today + 14` → `today + 17`) whenever its drop-off fell on a Sunday (e.g. a run on 17/12/2026 gave Sunday 03/01/2027). This was fixed on 17/12/2026: `getFutureRentalWindow()` in `utils/dateUtils.ts` now moves every rental window to Monday–Friday, so TC05 no longer depends on the run date.
 
 ### Test stability note
 
