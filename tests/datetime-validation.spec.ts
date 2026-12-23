@@ -22,31 +22,34 @@ test.describe('Module 2: Date, Time & Office-Hours Validation (TC06-TC10)', () =
     dateTime = new DateTimeComponent(page);
   });
 
-  test('TC06 @smoke - 1-day rental starting exactly at weekday opening time 08:30 is accepted and counted as 1 day', async ({
+  test('TC06 @smoke - Full-day (24 h) rental at London Airport is accepted and counted as 1 day', async ({
     searchLocationPage,
     itineraryBanner,
   }) => {
-    // Today + 7 days, moved forward to the next weekday so the Mon-Fri 08:30 rule applies
-    const startOffset = findWeekdayOffset(7);
+    // Mon-Thu pick-up, so the next-day drop-off is also a weekday. 10:00 is inside the
+    // displayed office hours: the hours themselves are covered by TC10, not here.
+    const startOffset = findWeekdayOffset(7, [1, 2, 3, 4]);
     const pickup = buildCalendarDate(startOffset);
     const dropoff = buildCalendarDate(startOffset + 1);
 
     await searchLocationPage.performSearch({
-      location: 'Florence Airport',
+      location: 'London Airport',
       pickupDate: pickup,
-      pickupHour: '08',
-      pickupMinute: '30',
+      pickupHour: '10',
+      pickupMinute: '00',
       dropoffDate: dropoff,
-      dropoffHour: '08',
-      dropoffMinute: '30',
+      dropoffHour: '10',
+      dropoffMinute: '00',
     });
 
     await itineraryBanner.expectStepCarsActive();
     await expect(dateTime.dateErrorMessage).toHaveCount(0);
+    await expect(itineraryBanner.pickupLocationName).toHaveText('London Airport');
+    await expect(itineraryBanner.dropoffLocationName).toHaveText('London Airport');
     await expect(itineraryBanner.pickupDateDay).toHaveText(pickup.formatted);
-    await expect(itineraryBanner.pickupDateTime).toHaveText('08:30');
+    await expect(itineraryBanner.pickupDateTime).toHaveText('10:00');
     await expect(itineraryBanner.dropoffDateDay).toHaveText(dropoff.formatted);
-    await expect(itineraryBanner.dropoffDateTime).toHaveText('08:30');
+    await expect(itineraryBanner.dropoffDateTime).toHaveText('10:00');
     await expect(itineraryBanner.durationLabel).toHaveText(/^\s*1 day\s*$/);
     await expect(itineraryBanner.carsFoundText).toContainText(/Cars Found:\s*[1-9]/);
     await expect(itineraryBanner.vehicleCards.first()).toBeVisible();

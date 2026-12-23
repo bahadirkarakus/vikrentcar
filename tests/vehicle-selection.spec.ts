@@ -228,6 +228,8 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
       await expect(results.visibleVehicleCards).toHaveCount(carsFound);
 
       const categories = await results.getVisibleCategories();
+      // One label per visible card; otherwise the loop below would check nothing
+      expect(categories, `category labels for ${scenario.id}`).toHaveLength(carsFound);
       for (const category of categories) {
         expect(category).toBe(scenario.category.toLowerCase());
       }

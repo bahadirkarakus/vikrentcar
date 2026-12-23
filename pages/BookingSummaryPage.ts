@@ -63,7 +63,8 @@ export class BookingSummaryPage {
     });
   }
 
-  private parsePrice(priceText: string): number {
+  /** Converts a displayed price such as "€ 1,800.00" to 1800. */
+  static parsePrice(priceText: string): number {
     const normalized = priceText.replace(/[^\d.-]/g, '');
     const price = Number(normalized);
 
@@ -80,15 +81,15 @@ export class BookingSummaryPage {
   }
 
   async getCarNetPrice(): Promise<number> {
-    return this.parsePrice(await this.carNetPrice.innerText());
+    return BookingSummaryPage.parsePrice(await this.carNetPrice.innerText());
   }
 
   async getCarTotalPrice(): Promise<number> {
-    return this.parsePrice(await this.carTotalPrice.innerText());
+    return BookingSummaryPage.parsePrice(await this.carTotalPrice.innerText());
   }
 
   async getTotalPrice(): Promise<number> {
-    return this.parsePrice(await this.totalPrice.innerText());
+    return BookingSummaryPage.parsePrice(await this.totalPrice.innerText());
   }
 
   async getOptionNames(): Promise<string[]> {
@@ -112,7 +113,7 @@ export class BookingSummaryPage {
           .locator('.vrc-oconfirm-summary-car-cell-tot .vrc_price')
           .innerText();
 
-        return this.parsePrice(priceText);
+        return BookingSummaryPage.parsePrice(priceText);
       }
     }
 
@@ -129,10 +130,19 @@ export class BookingSummaryPage {
       .allInnerTexts();
 
     for (const price of prices) {
-      total += this.parsePrice(price);
+      total += BookingSummaryPage.parsePrice(price);
     }
 
     return total;
+  }
+
+  extraRow(extraName: string): Locator {
+    return this.optionRows.filter({ hasText: extraName });
+  }
+
+  /** Goes back to the Options step through the step bar link. */
+  async returnToOptions(): Promise<void> {
+    await this.page.getByRole('link', { name: 'Options', exact: true }).click();
   }
 
   async applyInvalidCoupon(code: string) {

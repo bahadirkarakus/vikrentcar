@@ -4,7 +4,7 @@
 **Test file:** `tests/datetime-validation.spec.ts`  
 **Component object:** `pages/DateTimeComponent.ts`  
 **Browser:** Chromium  
-**Result:** 8 tests passed (6 passing checks + 2 known-bug checks reported as *expected to fail*)
+**Result:** 8 tests passed (6 passing checks + 2 known-bug checks reported as *expected to fail*; run of 23/12/2026)
 
 ---
 
@@ -27,7 +27,7 @@ All dates are relative to the day the suite runs (`buildCalendarDate(daysFromTod
 | Earliest pick-up day | Yesterday (`Today − 1`) | Today |
 | Earliest drop-off day (pick-up = `Today + 10`) | `Today + 9` | `Today + 10` (same day), `Today + 11` |
 | Minimum rental duration (same day, 10:00 pick-up) | 0 min (`10:00 → 10:00`), negative (`15:00 → 10:00`) | +15 min (`10:00 → 10:15`) → billed as `1 day` |
-| Minimum full-day rental | — | `08:30 → 08:30` next day → `1 day` |
+| Full-day rental (24 h) | — | `10:00 → 10:00` next day → `1 day` (TC06) |
 | Weekday opening time | `08:15` | `08:30` |
 | Weekday closing time | `21:15` | `21:00` |
 
@@ -35,7 +35,7 @@ All dates are relative to the day the suite runs (`buildCalendarDate(daysFromTod
 
 | Test ID | Objective | Category | Test data | Steps | Expected result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC06** `@smoke` | 1-day rental at the weekday opening-time boundary | Positive / Boundary | Florence Airport; pick-up first weekday ≥ `Today + 7` at `08:30`; drop-off next day `08:30` | 1. Choose dates/times.<br>2. Search. | Cars step opens, no `p.err`, banner shows both dates and `08:30`, duration `.vrc-itinerary-duration` = `1 day`, cars are listed. | Passed |
+| **TC06** `@smoke` | Full-day (24 h) rental at London Airport | Positive / Boundary (duration) | London Airport; pick-up first Mon–Thu ≥ `Today + 7` at `10:00`; drop-off next day `10:00` | 1. Choose location, dates and times.<br>2. Search. | Cars step opens, no `p.err`, banner shows `London Airport` for both offices, both dates and `10:00`, duration `.vrc-itinerary-duration` = `1 day`, cars are listed. | Passed |
 | **TC07** | Calendar minimum-date boundaries | Boundary | Yesterday, Today, `Today + 9/10/11` | 1. Open pick-up calendar.<br>2. Check yesterday and today.<br>3. Pick `Today + 10`.<br>4. Open drop-off calendar and check `+9`, `+10`, `+11`.<br>5. Choose `+10`. | Yesterday is `ui-state-disabled` (no link); today is selectable. In the drop-off calendar `Today + 9` is disabled, `Today + 10` and `Today + 11` are selectable; `Today + 10` can be set as drop-off. | Passed |
 | **TC08** | Same day, drop-off time earlier than pick-up time | Negative | Weekday ≥ `Today + 10`; `15:00 → 10:00` same day | 1. Choose the same date twice.<br>2. Set times.<br>3. Search. | Search is rejected with `p.err` = *"Drop Off Date previous to Pickup"*; 0 `.car_result`; no itinerary summary. | Passed |
 | **TC09** | 0 min vs. +15 min minimum duration | Boundary & Negative | Weekday ≥ `Today + 10`; `10:00 → 10:00`, then `10:00 → 10:15` | 1. Check minute options.<br>2. Search with 0 min.<br>3. Reload, search with +15 min. | Minute options are `00, 15, 30, 45`. 0 min is rejected with *"Drop Off Date previous to Pickup"* and 0 cars. +15 min is accepted: times `10:00 / 10:15`, duration `1 day`, cars listed. | Passed |

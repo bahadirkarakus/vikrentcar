@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+
+// Loads the optional .env file (see .env.example); without it the default URL below is used.
+dotenv.config({ quiet: true });
 
 const baseURL = process.env.BASE_URL || 'https://vikwp.com/demo/vikrentcar/';
 

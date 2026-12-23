@@ -1,10 +1,12 @@
 import { test as base } from '@playwright/test';
 import { SearchLocationPage } from '../pages/SearchLocationPage';
 import { ItineraryBannerComponent } from '../pages/ItineraryBannerComponent';
+import { OptionsPage } from '../pages/OptionsPage';
 
 type VikRentCarFixtures = {
   searchLocationPage: SearchLocationPage;
   itineraryBanner: ItineraryBannerComponent;
+  optionsPage: OptionsPage;
 };
 
 export const test = base.extend<VikRentCarFixtures>({
@@ -16,6 +18,9 @@ export const test = base.extend<VikRentCarFixtures>({
   itineraryBanner: async ({ page }, use) => {
     const itineraryBanner = new ItineraryBannerComponent(page);
     await use(itineraryBanner);
+  },
+  optionsPage: async ({ page }, use) => {
+    await use(new OptionsPage(page));
   },
 });
 

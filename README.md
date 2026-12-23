@@ -14,7 +14,7 @@
 | **Module 1** | Fatih Bahadır Karakuş (220302370) | `@bahadirkarakus` | `TC01`–`TC05` | **Entry Search Form, Rental Locations & CI Setup**<br>`pages/SearchLocationPage.ts`, `pages/ItineraryBannerComponent.ts`, `fixtures/testFixtures.ts`, `utils/dateUtils.ts`, `tests/location-search.spec.ts` |
 | **Module 2** | Eren Çapar (220302606) | `@Erennns1` | `TC06`–`TC10` | **Calendar Boundaries, Time Steps & Office-Hours Rules**<br>`pages/DateTimeComponent.ts`, `tests/datetime-validation.spec.ts` |
 | **Module 3** | Meriç Araç (220302510) | `@mericaracc` | `TC11`–`TC15` | **Vehicle Availability, Characteristic Filters & Data-Driven Search**<br>`pages/VehicleResultsPage.ts`, `test-data/searchScenarios.json`, `tests/vehicle-selection.spec.ts` |
-| **Module 4** | Yunus Yedek (220302382) | `@compitator` | `TC16`–`TC20` | **Rate Plans, Optional Extras, Coupon Validation & Summary Totals**<br>`pages/BookingSummaryPage.ts`, `tests/options-pricing.spec.ts` |
+| **Module 4** | Yunus Yedek (220302382) | `@compitator` | `TC16`–`TC20` | **Rate Plans, Optional Extras, Coupon Validation & Summary Totals**<br>`pages/OptionsPage.ts`, `pages/BookingSummaryPage.ts`, `tests/options-pricing.spec.ts` |
 
 - **5-Case Smoke Suite (`@smoke`):** `TC01`, `TC02`, `TC06`, `TC11`, `TC16` (covers all four workflow stages from initial search to final price summary).
 
@@ -59,7 +59,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BUG-01** | Displayed weekday office hours (`08:30–21:00`) are not enforced | Search Date/Time Validation (`TC10-C`, `TC10-D`) | Footer states `Monday - Friday: 08:30 - 21:00`; weekday times outside this range (`08:15`, `21:15`) should be rejected or incur an out-of-hours notice/fee. | Out-of-hours weekday searches (`08:15`, `21:15`, `06:45`, `23:45`) are accepted without error or surcharge across all offices. Tracked via `test.fail()` in `datetime-validation.spec.ts`. | Medium |
 | **BUG-02** | `Florence Airport` Saturday closing time contradicts displayed weekend hours | Search Validation (`Florence Airport` on Saturdays) | Footer states `Saturday - Sunday: 08:30 - 22:00`; a Saturday afternoon pickup/drop-off (e.g., `14:15` or `21:00`) should be accepted. | Rejected with `The agency Florence Airport is open from 07:00 to 12:00` (undocumented per-branch half-day Saturday rule). | Medium |
-| **BUG-03** | `Paris Place` Sunday closure is omitted from displayed opening hours | Calendar & Search (`Paris Place` on Sundays) | Footer states `Saturday - Sunday: 08:30 - 22:00` with no branch exception notice. | All Sundays are disabled in the datepicker for `Paris Place` (`Error, the location Paris Place is closed on the <date>`). | Low / Medium |
+| **BUG-03** | `Paris Place` Sunday closure is omitted from displayed opening hours | Calendar & Search (`Paris Place` on Sundays) | Footer states `Saturday - Sunday: 08:30 - 22:00` with no branch exception notice. | All Sundays are disabled in the datepicker for `Paris Place` (`Error, the location Paris Place is closed on the <date>`). | Low |
 
 ---
 
@@ -81,7 +81,7 @@
    npx playwright install
    ```
 
-4. **(Optional) Environment variables:**
+4. **(Optional) Environment variables:** `playwright.config.ts` loads `.env` with `dotenv`. Without this file the default demo URL is used.
    ```bash
    cp .env.example .env
    ```

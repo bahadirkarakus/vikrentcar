@@ -114,9 +114,11 @@ test.describe('Module 1: Entry Form, Rental Locations & Search Workflow (TC01-TC
     const count = await itineraryBanner.vehicleCards.count();
     expect(count).toBeGreaterThan(0);
 
-    const categories = await itineraryBanner.vehicleCards
-      .locator('span.vrc-car-category')
-      .allInnerTexts();
+    // Every card must have a category label; otherwise the loop below would check nothing
+    const categoryLabels = itineraryBanner.vehicleCards.locator('span.vrc-car-category');
+    await expect(categoryLabels).toHaveCount(count);
+
+    const categories = await categoryLabels.allInnerTexts();
     for (const categoryText of categories) {
       expect(categoryText.trim().toLowerCase()).toBe('large');
     }

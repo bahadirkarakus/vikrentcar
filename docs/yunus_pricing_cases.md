@@ -2,7 +2,7 @@
 
 **Project:** VikRentCar  
 **Test file:** `tests/options-pricing.spec.ts`  
-**Page Object:** `pages/BookingSummaryPage.ts`  
+**Page Objects:** `pages/OptionsPage.ts`, `pages/BookingSummaryPage.ts`  
 **Browser:** Chromium  
 **Automation Framework:** Playwright with TypeScript
 
