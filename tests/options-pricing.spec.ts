@@ -36,9 +36,11 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   }) => {
     await openOptions(searchLocationPage);
 
+    const defaultRate = await optionsPage.getSelectedRate();
     const summary = await optionsPage.openSummary();
 
-    await expect(summary.rateName).toContainText('No Refundable');
+    await expect(summary.rateName).toContainText(defaultRate.name);
+    expect(await summary.getCarTotalPrice()).toBeCloseTo(defaultRate.price, 2);
     await expect(summary.rentalDays).toHaveText('3');
   });
 
@@ -63,6 +65,7 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   }) => {
     await openOptions(searchLocationPage);
 
+    await optionsPage.expectExtrasOffered(ALL_EXTRAS);
     for (const extra of ALL_EXTRAS) {
       await expect(optionsPage.extraCheckbox(extra)).not.toBeChecked();
     }
@@ -87,6 +90,7 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   }) => {
     await openOptions(searchLocationPage);
 
+    await optionsPage.expectExtrasOffered(['Snow Chain']);
     const optionsPrice = await optionsPage.getExtraPrice('Snow Chain');
     await optionsPage.selectExtra('Snow Chain');
 
@@ -99,13 +103,14 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
     expect(summaryPrice).toBeGreaterThan(0);
   });
 
-  // TC18-C: Selecting all available optional extras
-  test('TC18-C - Selecting all optional extras adds each correct price to the summary', async ({
+  // TC18-C: Selecting all three tested extras
+  test('TC18-C - Selecting all three tested extras adds each correct price to the summary', async ({
     searchLocationPage,
     optionsPage,
   }) => {
     await openOptions(searchLocationPage);
 
+    await optionsPage.expectExtrasOffered(ALL_EXTRAS);
     const optionsPrices: Array<{ extra: ExtraName; price: number }> = [];
     for (const extra of ALL_EXTRAS) {
       optionsPrices.push({ extra, price: await optionsPage.getExtraPrice(extra) });
@@ -149,6 +154,7 @@ test.describe('Module 4: Options & Pricing (TC16-TC20)', () => {
   }) => {
     await openOptions(searchLocationPage);
 
+    await optionsPage.expectExtrasOffered(['Snow Chain', 'Child Seat']);
     await optionsPage.selectExtra('Snow Chain');
     let summary = await optionsPage.openSummary();
     await expect(summary.extraRow('Snow Chain')).toHaveCount(1);

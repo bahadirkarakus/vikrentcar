@@ -44,7 +44,7 @@ All dates are relative to the day the suite runs (`buildCalendarDate(daysFromTod
 | **TC10-C** | `08:15` (15 min before opening) | Boundary / Negative | Mon–Thu ≥ `Today + 10`; `08:15 → 08:15` next day | Search. | **Expected:** rejected with an office-hours message (`p.err`), 0 cars. **Actual:** accepted, no warning, no surcharge → **BUG-01**. | Expected to fail (`test.fail`) |
 | **TC10-D** | `21:15` (15 min after closing) | Boundary / Negative | Mon–Thu ≥ `Today + 10`; `21:15 → 21:15` next day | Search. | **Expected:** rejected with an office-hours message, 0 cars. **Actual:** accepted → **BUG-01**. | Expected to fail (`test.fail`) |
 
-> TC10-C and TC10-D keep the rule printed on the site as the expected result. They are marked with Playwright's `test.fail()`, so the suite stays green while the bug exists and the tests will report a change as soon as the application starts enforcing the rule.
+> TC10-C and TC10-D keep the rule printed on the site as the expected result. They are marked with Playwright's `test.fail()` after the search has finished, so the suite stays green while the bug exists and the tests will report a change as soon as the application starts enforcing the rule.
 
 ## 4. Defects Found
 

@@ -55,9 +55,11 @@
 
 ## 4. Confirmed Application Defects & Findings (`BUG-01`–`BUG-03`)
 
+**Assumption:** the footer shows one general schedule and no branch exceptions, so we assume it applies to all three offices. This was not confirmed with the site owner. The observations below are reproducible differences between the displayed and the enforced hours.
+
 | Bug ID | Title | Affected Area | Displayed Rule (Expected) | Actual Demo Behaviour | Severity |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-01** | Displayed weekday office hours (`08:30–21:00`) are not enforced | Search Date/Time Validation (`TC10-C`, `TC10-D`) | Footer states `Monday - Friday: 08:30 - 21:00`; weekday times outside this range (`08:15`, `21:15`) should be rejected or incur an out-of-hours notice/fee. | Out-of-hours weekday searches (`08:15`, `21:15`, `06:45`, `23:45`) are accepted without error or surcharge across all offices. Tracked via `test.fail()` in `datetime-validation.spec.ts`. | Medium |
+| **BUG-01** | Displayed weekday office hours (`08:30–21:00`) are not enforced | Search Date/Time Validation (`TC10-C`, `TC10-D`) | Footer states `Monday - Friday: 08:30 - 21:00`; weekday times outside this range (`08:15`, `21:15`) should be rejected. | Out-of-hours weekday searches (`08:15`, `21:15`, `06:45`, `23:45`) are accepted without error or surcharge across all offices. Tracked via `test.fail()` in `datetime-validation.spec.ts`. | Medium |
 | **BUG-02** | `Florence Airport` Saturday closing time contradicts displayed weekend hours | Search Validation (`Florence Airport` on Saturdays) | Footer states `Saturday - Sunday: 08:30 - 22:00`; a Saturday afternoon pickup/drop-off (e.g., `14:15` or `21:00`) should be accepted. | Rejected with `The agency Florence Airport is open from 07:00 to 12:00` (undocumented per-branch half-day Saturday rule). | Medium |
 | **BUG-03** | `Paris Place` Sunday closure is omitted from displayed opening hours | Calendar & Search (`Paris Place` on Sundays) | Footer states `Saturday - Sunday: 08:30 - 22:00` with no branch exception notice. | All Sundays are disabled in the datepicker for `Paris Place` (`Error, the location Paris Place is closed on the <date>`). | Low |
 
@@ -93,6 +95,10 @@
 - **Run complete automated test suite (Chromium):**
   ```bash
   npm test
+  ```
+  The final Chromium run was made with 2 workers, which is the recommended setting on a laptop:
+  ```bash
+  npm test -- --workers=2
   ```
 
 - **Run 5-case Smoke Suite in Chromium (`@smoke`):**

@@ -10,6 +10,10 @@ Monday - Friday: 08:30 - 21:00
 Saturday - Sunday: 08:30 - 22:00
 ```
 
+**Assumption:** the footer gives one general schedule and no branch exceptions, so we assume it applies to all three offices. This was not confirmed with the site owner.
+
+**BUG-02 and BUG-03:** both were first seen when earlier runs of TC15 and TC05 used weekend dates. These tests now use Monday - Friday dates only and pass; the bugs are reproduced manually with the steps below.
+
 ## Summary
 
 | ID | Title | Location / day | Severity | Found by (test) | Reported by | Earlier notes |
@@ -29,9 +33,9 @@ All three are the same kind of problem: the opening hours that the search actual
 | **Found by** | TC10-C and TC10-D (`tests/datetime-validation.spec.ts`), office-hours boundary table |
 | **Steps to reproduce** | 1. Open the entry page.<br>2. Florence Airport; pick-up on a weekday (Mon–Thu) at `08:15`; drop-off the next weekday at `08:15`.<br>3. Search. Repeat with `21:15`. |
 | **Actual result** | The search is accepted, vehicles are listed with the normal price; no warning and no out-of-hours fee. Times far outside the hours (`06:45`, `23:45`) are accepted too. Same at Paris Place and London Airport. |
-| **Expected result** | `08:15` and `21:15` are outside `Monday - Friday: 08:30 - 21:00`, so the search should be rejected with an office-hours message (or show an out-of-hours fee). |
+| **Expected result** | `08:15` and `21:15` are outside `Monday - Friday: 08:30 - 21:00`, so the search should be rejected with an office-hours message. |
 | **Valid boundaries** | `08:30` and `21:00` are accepted (TC10-A, TC10-B pass). |
-| **Test handling** | TC10-C and TC10-D keep the expected rule and are marked with Playwright `test.fail()`, so the suite stays green while the defect exists. |
+| **Test handling** | TC10-C and TC10-D keep the expected rule and are marked with Playwright `test.fail()`, so the suite stays green while the defect exists. `test.fail()` is set only after the search has finished, so other problems are still reported as failures. |
 
 ## BUG-02 — Florence Airport Saturday hours contradict the footer
 

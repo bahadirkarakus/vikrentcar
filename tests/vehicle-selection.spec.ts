@@ -164,7 +164,10 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
 
     // Filters work with AND logic: try the rarest filter pairs until no vehicle matches both
     const filters = (await results.getFiltersSortedByCount()).filter((f) => f.count > 0);
-    expect(filters.length).toBeGreaterThan(1);
+    expect(
+      filters.length,
+      'TC14 precondition: the results page must offer at least two filters that match a vehicle'
+    ).toBeGreaterThan(1);
 
     let emptyPair: [number, number] | undefined;
     outer: for (let a = 0; a < filters.length; a++) {
@@ -182,7 +185,10 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
       }
     }
 
-    expect(emptyPair, 'a pair of filters that no vehicle satisfies together').toBeDefined();
+    expect(
+      emptyPair,
+      `TC14 precondition: demo data must contain two filters that no vehicle has together (tried all pairs of ${filters.length} filters)`
+    ).toBeDefined();
 
     // Restrictive result: 0 visible cards, counter shows 0, page still usable
     await expect(results.visibleVehicleCards).toHaveCount(0);
