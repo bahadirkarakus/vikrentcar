@@ -143,13 +143,13 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
 
     await results.checkFilter(filter!.index);
     await expect(results.visibleVehicleCards).toHaveCount(filter!.count);
-    await expect(results.carsFoundText).toContainText(`${filter!.count}`);
+    await results.expectCarsFound(filter!.count);
     // Non-matching cards are hidden, not removed from the page
     await expect(results.vehicleCards).toHaveCount(totalCars);
 
     await results.uncheckFilter(filter!.index);
     await expect(results.visibleVehicleCards).toHaveCount(totalCars);
-    await expect(results.carsFoundText).toContainText(`${totalCars}`);
+    await results.expectCarsFound(totalCars);
   });
 
   test('TC14 - Combining incompatible characteristic filters shows 0 vehicles without breaking the page', async ({
@@ -176,7 +176,7 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
         await expect(results.visibleVehicleCards).toHaveCount(filters[a].count);
         await results.checkFilter(filters[b].index);
 
-        if ((await results.getCarsFoundCount()) === 0) {
+        if (await results.becomesEmpty()) {
           emptyPair = [filters[a].index, filters[b].index];
           break outer;
         }
@@ -192,7 +192,7 @@ test.describe('Module 3: Vehicle Listing, Filtering & Selection (TC11-TC15)', ()
 
     // Restrictive result: 0 visible cards, counter shows 0, page still usable
     await expect(results.visibleVehicleCards).toHaveCount(0);
-    await expect(results.carsFoundText).toContainText('0');
+    await results.expectCarsFound(0);
     await expect(results.stepBar).toBeVisible();
     await expect(results.activeStep).toContainText('Cars');
     expect(pageErrors, 'no JavaScript errors while filtering').toEqual([]);
