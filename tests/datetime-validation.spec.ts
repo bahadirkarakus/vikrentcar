@@ -174,14 +174,6 @@ test.describe('Module 2: Date, Time & Office-Hours Validation (TC06-TC10)', () =
       itineraryBanner,
       page,
     }) => {
-      if (!boundary.insideHours) {
-        // Known application bug (see docs/eren_boundary_and_cases.md, BUG-01):
-        // the demo accepts weekday times outside the displayed 08:30 - 21:00 hours
-        // without any warning or surcharge. The expected rule is kept; Playwright
-        // reports this test as "expected to fail" until the application is fixed.
-        test.fail(true, 'BUG-01: out-of-hours weekday time is accepted by the demo');
-      }
-
       await expect(dateTime.officeHoursText).toBeVisible();
 
       const startOffset = findWeekdayOffset(10, [1, 2, 3, 4]);
@@ -206,7 +198,16 @@ test.describe('Module 2: Date, Time & Office-Hours Validation (TC06-TC10)', () =
         await expect(itineraryBanner.durationLabel).toHaveText(/^\s*1 day\s*$/);
         await expect(itineraryBanner.vehicleCards.first()).toBeVisible();
       } else {
-        // Expected by the displayed rule: an office-hours error and no vehicles
+        // First make sure the search really finished: the page shows vehicles or an error.
+        // A problem before this point (slow page, broken form) is a normal test failure.
+        await expect(itineraryBanner.vehicleCards.or(dateTime.dateErrorMessage).first()).toBeVisible();
+
+        // Known application bug (see docs/eren_boundary_and_cases.md, BUG-01):
+        // the demo accepts weekday times outside the displayed 08:30 - 21:00 hours.
+        // Only the rule check below is expected to fail until the application is fixed.
+        test.fail(true, 'BUG-01: out-of-hours weekday time is accepted by the demo');
+
+        // Expected by the displayed rule: the search is rejected with an error and no vehicles
         await expect(dateTime.dateErrorMessage).toBeVisible({ timeout: 5_000 });
         await expect(itineraryBanner.vehicleCards).toHaveCount(0);
       }

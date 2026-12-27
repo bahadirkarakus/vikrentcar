@@ -65,6 +65,11 @@ export class BookingSummaryPage {
 
   /** Converts a displayed price such as "€ 1,800.00" to 1800. */
   static parsePrice(priceText: string): number {
+    // Number('') is 0, so a missing price must be rejected before the conversion
+    if (!/\d/.test(priceText)) {
+      throw new Error(`Price text contains no digits: "${priceText}"`);
+    }
+
     const normalized = priceText.replace(/[^\d.-]/g, '');
     const price = Number(normalized);
 
