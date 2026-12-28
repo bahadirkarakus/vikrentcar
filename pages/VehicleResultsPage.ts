@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect } from '@playwright/test';
+import { type Locator, type Page, errors, expect } from '@playwright/test';
 
 /**
  * Page Object for the "Cars" step (search results) of VikRentCar.
@@ -73,6 +73,33 @@ export class VehicleResultsPage {
       throw new Error(`Could not read a number from "${text}"`);
     }
     return Number(match[1]);
+  }
+
+  /** Matches "Cars Found: N" for exactly this number (0 does not match 10). */
+  private carsFoundPattern(count: number): RegExp {
+    return new RegExp(`Cars Found:\\s*${count}\\s*$`);
+  }
+
+  async expectCarsFound(count: number): Promise<void> {
+    await expect(this.carsFoundText).toHaveText(this.carsFoundPattern(count));
+  }
+
+  /**
+   * Returns true as soon as the counter shows 0, or false if it does not within the timeout.
+   * The counter may update a moment after a filter is clicked, so it is not read only once.
+   */
+  async becomesEmpty(timeout = 2_000): Promise<boolean> {
+    try {
+      await this.carsFoundText
+        .filter({ hasText: this.carsFoundPattern(0) })
+        .waitFor({ state: 'visible', timeout });
+      return true;
+    } catch (error) {
+      if (error instanceof errors.TimeoutError) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   /** Converts a price string such as "€ 1,800.00" to 1800. */
